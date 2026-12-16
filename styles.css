@@ -242,11 +242,127 @@ footer a:hover {
   text-decoration: none; /* Removes the underline from links styled as buttons */
   padding: 0.75rem 1.5rem;
    border-radius: 50px; /* Rounds the corners of the button for a softer appearance */
-  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3)
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
    transition: background-color 0.3s ease, transform 0.2s ease; /* Adds smooth transitions for hover effects */
 }
 
 .btn:hover {
-    background-color: darken(var(--accent-color), 10%); /* Darkens the background color on hover for emphasis */
+    background-color: #2a363e; /* Darkens the background color on hover for emphasis */
   transform: scale(1.1); /* Slightly enlarges the button on hover to create an interactive effect */
+}
+
+/* ==============================
+   Home Page: Header Tagline
+============================== */
+header .tagline {
+  margin: 0.25rem 0 0;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  color: #cfd8dc;
+}
+
+nav a { display: inline-block; }
+
+/* ==============================
+   About
+============================== */
+.about-container {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+.about-text { flex: 2; }
+.about-highlight {
+  flex: 1;
+  background: var(--light-color);
+  border-left: 4px solid var(--primary-color);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+}
+.about-highlight ul { list-style: none; padding: 0; margin: 0; }
+.about-highlight li { padding: 0.4rem 0; border-bottom: 1px solid #e6e6e6; }
+.about-highlight li:last-child { border-bottom: none; }
+.about-highlight strong { color: var(--accent-color); }
+
+/* ==============================
+   Experience
+============================== */
+.confidential-note {
+  font-size: 0.9rem;
+  color: #666;
+  background: var(--light-color);
+  border-radius: 6px;
+  padding: 0.5rem 0.9rem;
+  display: inline-block;
+}
+.confidential-note i { color: var(--primary-color); margin-right: 0.35rem; }
+.timeline { border-left: 3px solid var(--primary-color); margin: 1.5rem 0 0 0.5rem; padding-left: 1.5rem; }
+.role { position: relative; margin-bottom: 1.75rem; }
+.role::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.5rem - 8px);
+  top: 0.45rem;
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--primary-color);
+}
+.role-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; }
+.role h3 { margin: 0; font-size: 1.15rem; color: var(--secondary-color); }
+.role-dates { font-size: 0.9rem; color: #777; white-space: nowrap; }
+.role-org { margin: 0.1rem 0 0.4rem; font-weight: 500; color: var(--accent-color); }
+.role ul { margin: 0.25rem 0 0; padding-left: 1.2rem; }
+.role li { margin-bottom: 0.3rem; }
+
+/* ==============================
+   How I Work
+============================== */
+.approach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.approach-item {
+  background: var(--light-color);
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+  padding: 1.25rem;
+}
+.approach-item i { font-size: 1.5rem; color: var(--primary-color); }
+.approach-item h3 { margin: 0.5rem 0 0.35rem; font-size: 1.05rem; }
+.approach-item p { margin: 0; font-size: 0.95rem; color: #555; }
+
+/* ==============================
+   Skills (grouped)
+============================== */
+.skill-groups { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+.skill-group h3 { margin: 0 0 0.5rem; font-size: 1.05rem; color: var(--accent-color); }
+.skill-tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.skill-tags li {
+  background: var(--light-color);
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.92rem;
+}
+.skill-tags a { color: #00838f; font-weight: 500; text-decoration: none; }
+.skill-tags a:hover { transform: none; text-decoration: underline; }
+
+/* ==============================
+   Education
+============================== */
+.education-list { padding-left: 1.2rem; }
+.education-list li { margin-bottom: 0.4rem; }
+
+/* ==============================
+   Mobile
+============================== */
+@media (max-width: 680px) {
+  header { position: static; }
+  header h1 { font-size: 2rem; }
+  nav a { margin: 0.2rem 0.5rem; }
+  .about-container { flex-direction: column; }
+  .about-highlight { width: 100%; box-sizing: border-box; }
 }
