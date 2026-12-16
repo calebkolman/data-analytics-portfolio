@@ -11,6 +11,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SQL Queries</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -38,33 +41,33 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <!-- Example 1: Joins -->
       <div id="joins" class="project">
         <h3>Joins</h3>
-        <p>This query retrieves counts of content scanned, flagged, and deleted for each active business user.</p>
+        <p>This query retrieves counts of content scanned, flagged, and deleted for each member of an active organization.</p>
         <h4>Highlights:</h4>
         <ul>
-  <li><strong>Joins:</strong> Combines <code>BusinessCustomer</code>, <code>Business</code>, and <code>Content</code> tables.</li>
-  <li><strong>Filtering:</strong> Focuses only on businesses with an active status.</li>
-  <li><strong>Aggregations:</strong> Counts distinct content scanned, flagged, and deleted for each business customer.</li>
-  <li><strong>Grouping:</strong> Groups results by business customer ID and business name for clarity.</li>
+  <li><strong>Joins:</strong> Combines <code>Member</code>, <code>Organization</code>, and <code>Post</code> tables.</li>
+  <li><strong>Filtering:</strong> Focuses only on organizations with an active status.</li>
+  <li><strong>Aggregations:</strong> Counts distinct content scanned, flagged, and deleted for each member.</li>
+  <li><strong>Grouping:</strong> Groups results by member ID and organization name for clarity.</li>
 </ul>
         <pre><code>
 SELECT
-    bc."userId" AS business_customer_id,
-    b."name" AS business_name,
-    COUNT(DISTINCT c."id") AS num_scanned_content,
-    COUNT(DISTINCT CASE WHEN c."isFlagged" = true THEN c."id" END) AS num_flagged_content,
-    COUNT(DISTINCT CASE WHEN c."isDeleted" = true THEN c."id" END) AS num_deleted_content
+    m."userId" AS member_id,
+    o."name" AS org_name,
+    COUNT(DISTINCT p."id") AS num_scanned_posts,
+    COUNT(DISTINCT CASE WHEN p."flagged" = true THEN p."id" END) AS num_flagged_posts,
+    COUNT(DISTINCT CASE WHEN p."deleted" = true THEN p."id" END) AS num_deleted_posts
 FROM
-    public."BusinessCustomer" AS bc
+    public."Member" AS m
 LEFT JOIN
-    public."Business" AS b ON bc."businessId" = b."id"
+    public."Organization" AS o ON m."orgId" = o."id"
 LEFT JOIN
-    public."Content" AS c ON bc."userId" = c."userId"
+    public."Post" AS p ON m."userId" = p."userId"
 WHERE
-    b."businessStatus" = 'Active'
+    o."status" = 'Active'
 GROUP BY
-    bc."userId", b."name"
+    m."userId", o."name"
 ORDER BY
-    business_customer_id;
+    member_id;
         </code></pre>
       </div>
 
@@ -80,12 +83,12 @@ ORDER BY
 </ul>
         <pre><code>
 SELECT 
-    SUM(CASE WHEN "origin" = 'Facebook' THEN 1 ELSE 0 END) AS "FacebookUsers",
-    SUM(CASE WHEN "origin" = 'Twitter' THEN 1 ELSE 0 END) AS "TwitterUsers",
-    SUM(CASE WHEN "origin" = 'Instagram' THEN 1 ELSE 0 END) AS "InstagramUsers",
-    SUM(CASE WHEN "origin" = 'Tiktok' THEN 1 ELSE 0 END) AS "TiktokUsers"
+    SUM(CASE WHEN "platform" = 'Facebook' THEN 1 ELSE 0 END) AS "FacebookUsers",
+    SUM(CASE WHEN "platform" = 'Twitter' THEN 1 ELSE 0 END) AS "TwitterUsers",
+    SUM(CASE WHEN "platform" = 'Instagram' THEN 1 ELSE 0 END) AS "InstagramUsers",
+    SUM(CASE WHEN "platform" = 'Tiktok' THEN 1 ELSE 0 END) AS "TiktokUsers"
 FROM 
-    (SELECT DISTINCT "userId", "origin" FROM "Content") AS distinct_origins;
+    (SELECT DISTINCT "userId", "platform" FROM "Post") AS distinct_platforms;
         </code></pre>
       </div>
 
@@ -96,7 +99,7 @@ FROM
         <h4>Highlights:</h4>
         <ul>
   <li><strong>CTE:</strong> Creates a temporary result set with row numbers for duplicate rows.</li>
-  <li><strong>Partitioning:</strong> Groups rows by <code>contentId</code>, <code>userId</code>, and <code>type</code> to identify duplicates.</li>
+  <li><strong>Partitioning:</strong> Groups rows by <code>postId</code>, <code>userId</code>, and <code>type</code> to identify duplicates.</li>
   <li><strong>Row Numbering:</strong> Keeps the earliest entry based on the <code>createdAt</code> timestamp.</li>
   <li><strong>Deletion:</strong> Removes rows where the row number exceeds 1, effectively deduplicating the dataset.</li>
 </ul>
@@ -105,12 +108,12 @@ WITH cte AS (
     SELECT 
         "id",
         ROW_NUMBER() OVER (
-            PARTITION BY "contentId", "userId", "type"
+            PARTITION BY "postId", "userId", "type"
             ORDER BY "createdAt"
         ) AS row_num
-    FROM public."ContentAnalysis"
+    FROM public."PostReview"
 )
-DELETE FROM public."ContentAnalysis"
+DELETE FROM public."PostReview"
 WHERE "id" IN (
     SELECT "id" 
     FROM cte 
@@ -126,7 +129,7 @@ WHERE "id" IN (
         <h4>Highlights:</h4>
         <ul>
   <li><strong>CTE:</strong> Temporarily calculates row numbers for duplicate rows.</li>
-  <li><strong>Partitioning:</strong> Organizes duplicates by specific columns like <code>contentId</code>, <code>userId</code>, and <code>type</code>.</li>
+  <li><strong>Partitioning:</strong> Organizes duplicates by specific columns like <code>postId</code>, <code>userId</code>, and <code>type</code>.</li>
   <li><strong>Row Numbering:</strong> Identifies the earliest entry for each duplicate set.</li>
   <li><strong>Deletion:</strong> Removes all rows except the first occurrence in each partition.</li>
 </ul>
@@ -136,12 +139,12 @@ WITH cte AS (
     SELECT 
         "id",
         ROW_NUMBER() OVER (
-            PARTITION BY "contentId", "userId", "type"
+            PARTITION BY "postId", "userId", "type"
             ORDER BY "createdAt"
         ) AS row_num
-    FROM public."ContentAnalysis"
+    FROM public."PostReview"
 )
-DELETE FROM public."ContentAnalysis"
+DELETE FROM public."PostReview"
 WHERE "id" IN (
     SELECT "id" 
     FROM cte 
@@ -159,11 +162,11 @@ WHERE "id" IN (
         <h4>Step 1: Remove Rows with Missing Critical Columns</h4>
         <h4>Highlights:</h4>
         <ul>
-  <li><strong>Filtering:</strong> Deletes rows where critical columns like <code>contentId</code>, <code>userId</code>, or <code>type</code> are <code>NULL</code>.</li>
+  <li><strong>Filtering:</strong> Deletes rows where critical columns like <code>postId</code>, <code>userId</code>, or <code>type</code> are <code>NULL</code>.</li>
 </ul>
         <pre><code>
-DELETE FROM public."ContentAnalysis"
-WHERE "contentId" IS NULL
+DELETE FROM public."PostReview"
+WHERE "postId" IS NULL
    OR "userId" IS NULL
    OR "type" IS NULL;
         </code></pre>
@@ -173,7 +176,7 @@ WHERE "contentId" IS NULL
         <h4>Highlights:</h4>
         <ul>
   <li><strong>CTE:</strong> Identifies duplicate rows using row numbers.</li>
-  <li><strong>Partitioning:</strong> Groups rows by <code>contentId</code>, <code>userId</code>, and <code>type</code> to detect duplicates.</li>
+  <li><strong>Partitioning:</strong> Groups rows by <code>postId</code>, <code>userId</code>, and <code>type</code> to detect duplicates.</li>
   <li><strong>Row Numbering:</strong> Keeps only the earliest row within each group.</li>
   <li><strong>Deletion:</strong> Removes duplicate rows based on the row number.</li>
 </ul>
@@ -182,12 +185,12 @@ WITH cte AS (
     SELECT 
         "id",
         ROW_NUMBER() OVER (
-            PARTITION BY "contentId", "userId", "type"
+            PARTITION BY "postId", "userId", "type"
             ORDER BY "createdAt"
         ) AS row_num
-    FROM public."ContentAnalysis"
+    FROM public."PostReview"
 )
-DELETE FROM public."ContentAnalysis"
+DELETE FROM public."PostReview"
 WHERE "id" IN (
     SELECT "id" 
     FROM cte 
@@ -204,7 +207,7 @@ WHERE "id" IN (
 </ul>
 
         <pre><code>
-UPDATE public."ContentAnalysis"
+UPDATE public."PostReview"
 SET "type" = UPPER("type")
 WHERE "type" IS NOT NULL;
         </code></pre>
@@ -218,14 +221,14 @@ WHERE "type" IS NOT NULL;
 </ul>
         <pre><code>
 SELECT * 
-FROM public."ContentAnalysis"
+FROM public."PostReview"
 WHERE "updatedAt" < "createdAt";
         </code></pre>
       </div>
     </section>
   </main>
   <footer>
-    <p>&copy; 2024 Caleb Kolman. All rights reserved.</p>
+    <p>&copy; 2026 Caleb Kolman</p>
   </footer>
 </body>
 </html>
